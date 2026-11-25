@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "raremap"
+version = "0.1.0"
+description = "Annotate tables of rare diseases with MONDO, Orphanet, NCIT, ICD, OMIM and UMLS codes."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Carla Roca"}]
+requires-python = ">=3.10"
+dependencies = [
+  "pandas>=2.0",
+  "openpyxl>=3.1",
+  "pyyaml>=6.0",
+  "requests>=2.31",
+  "linkml>=1.8",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.40"]
+pdf = ["pdfplumber>=0.11"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+raremap = "raremap.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "--doctest-modules"
+testpaths = ["tests", "src/raremap"]

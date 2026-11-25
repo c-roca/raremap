@@ -1,0 +1,31 @@
+# Hand-written example of what raremap should produce.
+# The identifiers below are PLACEHOLDERS that only show the format:
+# replace them with real ones once the tool can look them up.
+source_file: example_input.csv
+label_column: entity
+created_on: "2026-11-25"
+tool_version: 0.1.0
+annotations:
+  - row_id: row-0001
+    input_label: "Squamous cell carcinoma with variants of nasal cavity and sinuses"
+    normalized_label: "squamous cell carcinoma of nasal cavity and paranasal sinuses"
+    tier: 2
+    family: "Epithelial tumours of nasal cavity and sinuses"
+    icdo3_topography: [C30.0, C31]
+    mondo_id: MONDO:0000000
+    ncit_id: NCIT:C00000
+    confidence: medium
+    match_method: fuzzy
+    needs_review: true
+    review_reason: "Placeholder IDs: to be replaced by real lookups"
+    candidates_considered: 3
+  - row_id: row-0002
+    input_label: "Lymphoepithelial carcinoma of nasal cavity and sinuses"
+    tier: 2
+    family: "Epithelial tumours of nasal cavity and sinuses"
+    icdo3_topography: [C30.0, C31]
+    confidence: none
+    match_method: no_match
+    needs_review: true
+    review_reason: "No candidate found yet"
+    candidates_considered: 0

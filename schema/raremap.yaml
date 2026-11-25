@@ -1,0 +1,153 @@
+id: https://github.com/c-roca/raremap/schema
+name: raremap
+title: raremap annotation model
+description: >-
+  Data model for the output of raremap: one annotation per input row, linking a
+  free-text disease label (for example a rare cancer entity from the RARECAREnet
+  list) to identifiers in public ontologies and terminologies, with confidence
+  and provenance for every mapping.
+version: 0.1.0
+license: MIT
+prefixes:
+  linkml: https://w3id.org/linkml/
+  raremap: https://github.com/c-roca/raremap/schema/
+  SEMAPV: https://w3id.org/semapv/vocab/
+  MONDO: http://purl.obolibrary.org/obo/MONDO_
+  NCIT: http://purl.obolibrary.org/obo/NCIT_
+  ORPHA: http://www.orpha.net/ORDO/Orphanet_
+  OMIM: http://identifiers.org/mim/
+  UMLS: http://identifiers.org/umls/
+  ICD10: http://identifiers.org/icd/
+  ICD11: http://id.who.int/icd/release/11/mms/
+default_prefix: raremap
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+
+  AnnotationSet:
+    tree_root: true
+    description: A run of raremap over one input table.
+    attributes:
+      source_file:
+        description: Name of the input table that was annotated.
+        required: true
+      label_column:
+        description: Column of the input table that holds the disease label.
+        required: true
+      created_on:
+        description: Date of the run (YYYY-MM-DD).
+        range: date
+      tool_version:
+        description: Version of raremap that produced the file.
+        required: true
+      annotations:
+        description: One annotation per input row.
+        range: DiseaseAnnotation
+        multivalued: true
+        inlined_as_list: true
+
+  DiseaseAnnotation:
+    description: Codes found for one row of the input table.
+    attributes:
+      row_id:
+        identifier: true
+        description: Stable identifier of the input row (for example "row-0001").
+      input_label:
+        required: true
+        description: The label exactly as it appears in the input table.
+      normalized_label:
+        description: The label after cleaning (case, spacing, known abbreviations).
+      tier:
+        description: RARECAREnet tier of the entity, when the input comes from that list.
+        range: integer
+        minimum_value: 1
+        maximum_value: 3
+      family:
+        description: RARECAREnet tier 1 family the entity belongs to.
+      icdo3_topography:
+        multivalued: true
+        pattern: "^C\\d{2}(\\.\\d)?$"
+        description: ICD-O-3 topography codes, e.g. C56 or C30.0.
+      icdo3_morphology:
+        multivalued: true
+        pattern: "^\\d{4}/\\d$"
+        description: ICD-O-3 morphology codes, e.g. 8620/1.
+      mondo_id:
+        description: Best matching MONDO disease term.
+        range: uriorcurie
+        pattern: "^MONDO:\\d{7}$"
+      ncit_id:
+        description: Best matching NCI Thesaurus term.
+        range: uriorcurie
+        pattern: "^NCIT:C\\d+$"
+      orphanet_id:
+        description: Best matching Orphanet (ORPHAcode) entity.
+        range: uriorcurie
+        pattern: "^ORPHA:\\d+$"
+      omim_ids:
+        description: OMIM entries, taken from source cross-references.
+        multivalued: true
+        pattern: "^OMIM:\\d{6}$"
+      umls_cuis:
+        description: UMLS concept identifiers (CUIs), taken from source cross-references.
+        multivalued: true
+        pattern: "^UMLS:C\\d{7}$"
+      icd10_codes:
+        description: ICD-10 codes, taken from source cross-references.
+        multivalued: true
+        pattern: "^ICD10:[A-Z]\\d{2}(\\.\\d{1,2})?$"
+      icd11_codes:
+        multivalued: true
+        description: ICD-11 MMS codes, e.g. 2C73.0.
+      confidence:
+        description: How reliable the mapping is.
+        range: ConfidenceLevel
+        required: true
+      match_method:
+        description: How the mapping was obtained.
+        range: MatchMethod
+        required: true
+      needs_review:
+        description: True when a person should check this row.
+        range: boolean
+        required: true
+      review_reason:
+        description: Why the row was flagged, e.g. "Orphanet and MONDO disagree on ICD-10".
+      candidates_considered:
+        description: Number of candidate terms returned by the sources.
+        range: integer
+        minimum_value: 0
+      notes:
+        description: Free-text remarks from the tool or the reviewer.
+
+enums:
+
+  ConfidenceLevel:
+    description: Confidence in a mapping.
+    permissible_values:
+      high:
+        description: Exact label or synonym match, sources agree.
+      medium:
+        description: Partial match or one source only.
+      low:
+        description: Weak match; must be reviewed by a person.
+      none:
+        description: No candidate found.
+
+  MatchMethod:
+    description: How the mapping was obtained. Mirrors SSSOM mapping justifications.
+    permissible_values:
+      exact_label:
+        meaning: SEMAPV:LexicalMatching
+      exact_synonym:
+        meaning: SEMAPV:LexicalMatching
+      fuzzy:
+        meaning: SEMAPV:LexicalSimilarityThresholdMatching
+      llm_choice:
+        description: An LLM chose among candidates retrieved from the sources.
+      manual:
+        meaning: SEMAPV:ManualMappingCuration
+      no_match:
+        description: No mapping could be made.
