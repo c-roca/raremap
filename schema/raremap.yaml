@@ -58,7 +58,13 @@ classes:
         required: true
         description: The label exactly as it appears in the input table.
       normalized_label:
-        description: The label after cleaning (case, spacing, known abbreviations).
+        description: >-
+          The label after cleaning, with its meaning kept: typo fixes, US
+          spelling, known abbreviations, "NOS" written as ", nos", lower case.
+      search_label:
+        description: >-
+          The text used to search the sources: the normalized label without
+          qualifiers that ontology labels rarely carry (", nos", "≠ net").
       tier:
         description: RARECAREnet tier of the entity, when the input comes from that list.
         range: integer
@@ -66,14 +72,27 @@ classes:
         maximum_value: 3
       family:
         description: RARECAREnet tier 1 family the entity belongs to.
-      icdo3_topography:
+      icdo3_criteria:
+        description: >-
+          ICD-O-3 definition of the entity as parsed from the source cells.
+          Usually one criterion per row; a cell split by site (for example
+          "C18, C19: 8020-...") gives one criterion per site segment.
+        range: Icdo3Criterion
         multivalued: true
-        pattern: "^C\\d{2}(\\.\\d)?$"
-        description: ICD-O-3 topography codes, e.g. C56 or C30.0.
-      icdo3_morphology:
-        multivalued: true
-        pattern: "^\\d{4}/\\d$"
-        description: ICD-O-3 morphology codes, e.g. 8620/1.
+        inlined_as_list: true
+      icdo3_topography_text:
+        description: >-
+          The ICD-O-3 topography cell of the input row as read, before
+          parsing. Kept for provenance.
+      icdo3_morphology_text:
+        description: >-
+          The ICD-O-3 morphology cell of the input row as read, before
+          parsing. Kept for provenance.
+      icdo3_morphology_note:
+        description: >-
+          A short category for what the morphology cell says besides codes:
+          a note from the source table, or "borderline" set by the parser.
+        range: MorphologyNote
       mondo_id:
         description: Best matching MONDO disease term.
         range: uriorcurie
@@ -122,7 +141,57 @@ classes:
       notes:
         description: Free-text remarks from the tool or the reviewer.
 
+  Icdo3Criterion:
+    description: >-
+      One combination of ICD-O-3 topography and morphology that defines an
+      entity. Each item is a single code or a range "start-end"; ranges are
+      kept as written and never expanded into their member codes. A
+      criterion has at least one topography or morphology item; a row with
+      no codes gets an empty icdo3_criteria list instead.
+    any_of:
+      - slot_conditions:
+          topography:
+            required: true
+      - slot_conditions:
+          morphology:
+            required: true
+    attributes:
+      topography:
+        description: ICD-O-3 topography codes or ranges, e.g. C56, C30.0, C18-C20, C38.1-C38.3.
+        multivalued: true
+        minimum_cardinality: 1
+        pattern: "^C\\d{2}(\\.\\d)?(-C\\d{2}(\\.\\d)?)?$"
+      excluded_topography:
+        description: >-
+          Topography codes or ranges the source explicitly excludes
+          ("except ...", "NOT in ..."). Same format as topography.
+        multivalued: true
+        minimum_cardinality: 1
+        pattern: "^C\\d{2}(\\.\\d)?(-C\\d{2}(\\.\\d)?)?$"
+      morphology:
+        description: >-
+          ICD-O-3 morphology codes or ranges: four digits with an optional
+          /behaviour, e.g. 8480/3, 8620, 8010-8020 or 8010/3-8020/3.
+        multivalued: true
+        minimum_cardinality: 1
+        pattern: "^\\d{4}(/\\d)?(-\\d{4}(/\\d)?)?$"
+
 enums:
+
+  MorphologyNote:
+    description: Short categories for notes in the ICD-O-3 morphology cell.
+    permissible_values:
+      no_icdo_code:
+        description: The source says the entity has no ICD-O-3 morphology code.
+      new_morphology:
+        description: A newer entity with no ICD-O-3 code yet.
+      other_note:
+        description: A note the extractor does not recognise; needs review.
+      borderline:
+        description: >-
+          The source marks the codes as borderline. With a /1 code the text
+          is redundant and no note is set; it is set when the codes carry no
+          behaviour, or when the source excludes the entity from analyses.
 
   ConfidenceLevel:
     description: Confidence in a mapping.

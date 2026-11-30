@@ -25,6 +25,7 @@ her review before moving on.** Prefer clear, simple code over clever code.
 - `schema/raremap.yaml` — LinkML data model of the output
 - `src/raremap/normalize.py` — label cleaning and code splitting (done)
 - `src/raremap/io.py` — read tables, write YAML/TSV (done)
+- `src/raremap/icdo3.py` — ICD-O-3 cells → `Icdo3Criterion` objects, with change log (done)
 - `src/raremap/annotate.py` — builds annotations; lookups to be added
 - `src/raremap/sources/` — one module per source (OLS, Orphanet, ...)
 - `src/raremap/cli.py` — `raremap annotate` and `raremap validate`
@@ -46,13 +47,17 @@ her review before moving on.** Prefer clear, simple code over clever code.
    `is_rare` comes from the tier-2 parent. Reuse terms are unclear, so the
    CSV is git-ignored: only the script and its tests are committed.
 
-2. **Normalisation from real data.** Look at the real labels and extend
+2. **Normalisation from real data.** ✅ Done. Look at the real labels and extend
    `PHRASE_REPLACEMENTS` / `ABBREVIATIONS` only where it helps matching.
    Document every rule with a test.
 
 3. **OLS search** (`sources/ols.py`). Implement `search()` against OLS4 for
    MONDO, NCIT and Orphanet (ORDO). Return `Candidate` objects with label,
    synonyms and score. Add caching and polite rate limiting.
+   Notes from Task 2: search with `search_label` (not `normalized_label`).
+   Tier-3 labels need site context from the family / ICD-O-3 topography.
+   Slash alternatives ("leukaemia/lymphoma") and inverted "noun, modifier"
+   forms ("Seminoma, anaplastic") become extra query variants.
 
 4. **Cross-references.** For the chosen MONDO / Orphanet term, collect
    OMIM, UMLS, ICD-10, ICD-11 and NCIT cross-references. Consider

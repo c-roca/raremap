@@ -1,6 +1,9 @@
 # Hand-written example of what raremap should produce.
 # The identifiers below are PLACEHOLDERS that only show the format:
 # replace them with real ones once the tool can look them up.
+# ICD-O-3 codes are illustrative too. row-0001 shows a range and an
+# exclusion; row-0002 shows a site-segmented morphology cell
+# ("C30.0, C31: ...; C11: ...") giving one criterion per segment.
 source_file: example_input.csv
 label_column: entity
 created_on: "2026-11-25"
@@ -11,7 +14,12 @@ annotations:
     normalized_label: "squamous cell carcinoma of nasal cavity and paranasal sinuses"
     tier: 2
     family: "Epithelial tumours of nasal cavity and sinuses"
-    icdo3_topography: [C30.0, C31]
+    icdo3_topography_text: "C30.0-C31.9 except C31.2"
+    icdo3_morphology_text: "8051-8084, 8560/3"
+    icdo3_criteria:
+      - topography: [C30.0-C31.9]
+        excluded_topography: [C31.2]
+        morphology: [8051-8084, 8560/3]
     mondo_id: MONDO:0000000
     ncit_id: NCIT:C00000
     confidence: medium
@@ -23,7 +31,13 @@ annotations:
     input_label: "Lymphoepithelial carcinoma of nasal cavity and sinuses"
     tier: 2
     family: "Epithelial tumours of nasal cavity and sinuses"
-    icdo3_topography: [C30.0, C31]
+    icdo3_topography_text: "C30.0, C31, C11"
+    icdo3_morphology_text: "C30.0, C31: 8082/3; C11: 8082/3"
+    icdo3_criteria:
+      - topography: [C30.0, C31]
+        morphology: [8082/3]
+      - topography: [C11]
+        morphology: [8082/3]
     confidence: none
     match_method: no_match
     needs_review: true
