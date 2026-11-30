@@ -1,6 +1,8 @@
 import subprocess
 from pathlib import Path
 
+import yaml
+
 from raremap.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +23,10 @@ def test_annotate_writes_valid_output(tmp_path):
         capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+    first = yaml.safe_load(yaml_out.read_text())["annotations"][0]
+    assert first["icdo3_topography_text"] == "C30.0;C31"
+    assert first["icdo3_criteria"] == [{"topography": ["C30.0", "C31"]}]
+    assert "icdo3_topography" not in first
 
 
 def test_example_output_is_valid():

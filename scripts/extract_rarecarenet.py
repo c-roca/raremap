@@ -11,6 +11,12 @@ entity labels repeat across families.
 
 Only names and ICD-O-3 codes are kept. The incidence columns are never read.
 
+The CSV keeps the source content. Only formatting is normalised: whitespace,
+spacing around separators, and the trailing "*" recorded in ``has_footnote``.
+No code is ever changed here, even when it looks wrong. Content fixes (Task 2
+label rules and ICD-O-3 code parser) happen later and are each logged as
+(source_row, field, original, fixed, rule).
+
 How the source sheet is laid out (checked by hand, Dec 2015 version):
 - "R=rare" column: "R" for rare entities, empty otherwise. Tier-3 rows are
   always empty here; they take their rarity from the tier-2 row above them.

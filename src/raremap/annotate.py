@@ -50,9 +50,13 @@ def annotate_table(
         if family_column and pd.notna(row.get(family_column)):
             ann["family"] = str(row[family_column]).strip()
         if topography_column:
+            # Simple split for now; the ICD-O-3 cell parser (Task 2, step 2)
+            # will build criteria from both topography and morphology cells.
             codes = split_codes(row.get(topography_column))
             if codes:
-                ann["icdo3_topography"] = codes
+                ann["icdo3_topography_text"] = str(row[topography_column]).strip()
+            # A row with no codes gets an empty list, never an empty criterion.
+            ann["icdo3_criteria"] = [{"topography": codes}] if codes else []
         # TODO task 3-5: search sources, expand xrefs, choose best candidate,
         # set confidence / match_method / needs_review accordingly.
         annotations.append(ann)

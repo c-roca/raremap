@@ -90,6 +90,13 @@ unclear). Get the list from RARECAREnet and put it in `data/raw/`.
 | `icdo3_morphology` | ICD-O-3 morphology codes as written in the source (separators tidied) |
 | `icdo3_morphology_note` | When the source gives a note instead of codes: `no_icdo_code`, `new_morphology`, or `other_note` (unknown, needs review) |
 
+**The CSV keeps the source content.** Only formatting is normalised
+(whitespace, spacing around separators, and the trailing `*` recorded in
+`has_footnote`); no code is ever changed, even when it looks wrong. Content
+fixes (label rules and the ICD-O-3 code parser, Task 2) happen later in
+`raremap`, and each one is logged as
+`(source_row, field, original, fixed, rule)`.
+
 Blank cells in the source stay blank: no code is copied from other rows. One
 row without a tier ("EPITHELIAL TUMOUR OF LUNG") is taken as tier 1, and
 footnote rows are skipped; the script prints both.
