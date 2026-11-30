@@ -8,13 +8,14 @@ import sys
 from pathlib import Path
 
 from .annotate import annotate_table
-from .io import read_table, write_annotated_table, write_yaml
+from .io import read_table, write_annotated_table, write_change_log, write_yaml
 
 SCHEMA = Path(__file__).resolve().parents[2] / "schema" / "raremap.yaml"
 
 
 def cmd_annotate(args: argparse.Namespace) -> int:
     df = read_table(args.input, sheet=args.sheet)
+    changes: list = []
     result = annotate_table(
         df,
         label_column=args.column,
@@ -22,13 +23,19 @@ def cmd_annotate(args: argparse.Namespace) -> int:
         topography_column=args.topography_column,
         tier_column=args.tier_column,
         family_column=args.family_column,
+        morphology_column=args.morphology_column,
+        note_column=args.note_column,
+        id_column=args.id_column,
+        change_log=changes,
     )
     out = Path(args.out)
     write_yaml(result, out / "annotations.yaml")
     write_annotated_table(df, result["annotations"], out / "annotated.tsv")
+    write_change_log(changes, out / "changes.tsv")
     n = len(result["annotations"])
     flagged = sum(a["needs_review"] for a in result["annotations"])
-    print(f"Annotated {n} rows; {flagged} flagged for review. Output in {out}/")
+    print(f"Annotated {n} rows; {flagged} flagged for review; "
+          f"{len(changes)} content changes logged. Output in {out}/")
     return 0
 
 
@@ -49,6 +56,10 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--out", default="results", help="Output folder (default: results)")
     a.add_argument("--sheet", default=0, help="Excel sheet name or index")
     a.add_argument("--topography-column", help="Column with ICD-O-3 topography codes")
+    a.add_argument("--morphology-column", help="Column with ICD-O-3 morphology codes")
+    a.add_argument("--note-column",
+                   help="Column with a morphology note (e.g. no_icdo_code); such rows get no criterion")
+    a.add_argument("--id-column", help="Column that identifies source rows in the change log (e.g. source_row)")
     a.add_argument("--tier-column", help="Column with the RARECAREnet tier")
     a.add_argument("--family-column", help="Column with the RARECAREnet family")
     a.set_defaults(func=cmd_annotate)

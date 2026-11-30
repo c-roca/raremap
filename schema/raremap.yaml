@@ -82,6 +82,11 @@ classes:
         description: >-
           The ICD-O-3 morphology cell of the input row as read, before
           parsing. Kept for provenance.
+      icdo3_morphology_note:
+        description: >-
+          A short category for what the morphology cell says besides codes:
+          a note from the source table, or "borderline" set by the parser.
+        range: MorphologyNote
       mondo_id:
         description: Best matching MONDO disease term.
         range: uriorcurie
@@ -166,6 +171,21 @@ classes:
         pattern: "^\\d{4}(/\\d)?(-\\d{4}(/\\d)?)?$"
 
 enums:
+
+  MorphologyNote:
+    description: Short categories for notes in the ICD-O-3 morphology cell.
+    permissible_values:
+      no_icdo_code:
+        description: The source says the entity has no ICD-O-3 morphology code.
+      new_morphology:
+        description: A newer entity with no ICD-O-3 code yet.
+      other_note:
+        description: A note the extractor does not recognise; needs review.
+      borderline:
+        description: >-
+          The source marks the codes as borderline. With a /1 code the text
+          is redundant and no note is set; it is set when the codes carry no
+          behaviour, or when the source excludes the entity from analyses.
 
   ConfidenceLevel:
     description: Confidence in a mapping.

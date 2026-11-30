@@ -121,3 +121,12 @@ def test_flat_icdo3_slots_are_gone():
     }
     report = validate(annotation_set, SCHEMA, target_class="AnnotationSet")
     assert report.results  # unknown slot is an error
+
+
+def test_morphology_note_values():
+    ok = validate(annotation_set_with(icdo3_morphology_note="borderline"), SCHEMA,
+                  target_class="AnnotationSet")
+    assert ok.results == []
+    bad = validate(annotation_set_with(icdo3_morphology_note="something else"), SCHEMA,
+                   target_class="AnnotationSet")
+    assert bad.results

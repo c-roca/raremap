@@ -63,6 +63,21 @@ Output in `results/`:
 |---|---|
 | `annotations.yaml` | One annotation per row, valid against the LinkML schema |
 | `annotated.tsv` | The original table with `raremap_*` columns added |
+| `changes.tsv` | Every content fix to an ICD-O-3 cell: `source_row, field, original, fixed, rule` |
+
+For the RARECAREnet table, also pass the morphology, note and id columns:
+
+```bash
+raremap annotate data/rarecarenet/rarecarenet_list.csv --column entity \
+  --topography-column icdo3_topography --morphology-column icdo3_morphology \
+  --note-column icdo3_morphology_note --id-column source_row \
+  --tier-column tier --family-column family --out results/
+```
+
+The ICD-O-3 cells are parsed into criteria (`src/raremap/icdo3.py`; the
+module docstring lists every fix rule). Anything the parser cannot read
+exactly is never fixed: the row is flagged (`needs_review`, with the reason)
+and the affected criterion is left out.
 
 ## RARECAREnet input table
 

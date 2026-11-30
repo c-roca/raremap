@@ -1,8 +1,8 @@
 tier,family,entity,icdo3_topography
-1,Epithelial tumours of nasal cavity and sinuses,Epithelial tumours of nasal cavity and sinuses,C30.0;C31
-2,Epithelial tumours of nasal cavity and sinuses,Squamous cell carcinoma with variants of nasal cavity and sinuses,C30.0;C31
-2,Epithelial tumours of nasal cavity and sinuses,Lymphoepithelial carcinoma of nasal cavity and sinuses,C30.0;C31
-2,Epithelial tumours of nasal cavity and sinuses,Undifferentiated carcinoma of nasal cavity and sinuses,C30.0;C31
-2,Epithelial tumours of nasal cavity and sinuses,Intestinal type adenocarcinoma of nasal cavity and sinuses,C30.0;C31
+1,Epithelial tumours of nasal cavity and sinuses,Epithelial tumours of nasal cavity and sinuses,"C30.0, C31"
+2,Epithelial tumours of nasal cavity and sinuses,Squamous cell carcinoma with variants of nasal cavity and sinuses,"C30.0, C31"
+2,Epithelial tumours of nasal cavity and sinuses,Lymphoepithelial carcinoma of nasal cavity and sinuses,"C30.0, C31"
+2,Epithelial tumours of nasal cavity and sinuses,Undifferentiated carcinoma of nasal cavity and sinuses,"C30.0, C31"
+2,Epithelial tumours of nasal cavity and sinuses,Intestinal type adenocarcinoma of nasal cavity and sinuses,"C30.0, C31"
 1,Epithelial tumours of nasopharynx,Epithelial tumours of nasopharynx,C11
 2,Epithelial tumours of nasopharynx,Squamous cell carcinoma with variants of nasopharynx,C11

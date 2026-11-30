@@ -57,3 +57,13 @@ def write_annotated_table(df: pd.DataFrame, annotations: list[dict], path: str |
     out = pd.concat([df.reset_index(drop=True), pd.DataFrame(flat)], axis=1)
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, sep="\t", index=False)
+
+
+CHANGE_LOG_COLUMNS = ["source_row", "field", "original", "fixed", "rule"]
+
+
+def write_change_log(changes: list, path: str | Path) -> None:
+    """Write content changes (source_row, field, original, fixed, rule) as TSV."""
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    rows = [[getattr(c, col) for col in CHANGE_LOG_COLUMNS] for c in changes]
+    pd.DataFrame(rows, columns=CHANGE_LOG_COLUMNS).to_csv(path, sep="\t", index=False)
