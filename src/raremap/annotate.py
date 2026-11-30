@@ -8,7 +8,7 @@ import pandas as pd
 
 from . import __version__
 from .icdo3 import Change, parse_icdo3
-from .normalize import normalize_label
+from .normalize import clean_label, normalize_label
 
 
 def empty_annotation(row_id: str, label: str) -> dict:
@@ -45,8 +45,8 @@ def annotate_table(
     CLAUDE.md.
 
     ``id_column`` (e.g. source_row) identifies rows in the change log; when
-    it is not given, the row_id is used. Every ICD-O-3 content change is
-    appended to ``change_log`` when a list is passed.
+    it is not given, the row_id is used. Every label and ICD-O-3 content
+    change is appended to ``change_log`` when a list is passed.
     """
     if label_column not in df.columns:
         raise KeyError(f"Column '{label_column}' not found. Columns: {list(df.columns)}")
@@ -55,6 +55,14 @@ def annotate_table(
     for i, row in df.iterrows():
         label = str(row[label_column]).strip()
         ann = empty_annotation(f"row-{i + 1:04d}", label)
+        source_row = _cell(row, id_column) or ann["row_id"]
+        cleaned = clean_label(label)
+        ann["search_label"] = cleaned.search
+        if cleaned.flags:
+            ann["needs_review"] = True
+            ann["review_reason"] += "; label: " + "; ".join(cleaned.flags)
+        if change_log is not None:
+            change_log.extend(Change(source_row, *c) for c in cleaned.changes)
         if tier_column and pd.notna(row.get(tier_column)):
             ann["tier"] = int(row[tier_column])
         if family_column and pd.notna(row.get(family_column)):
@@ -66,7 +74,6 @@ def annotate_table(
                 ann["icdo3_topography_text"] = topography
             if morphology:
                 ann["icdo3_morphology_text"] = morphology
-            source_row = _cell(row, id_column) or ann["row_id"]
             note = _cell(row, note_column)
             parsed = parse_icdo3(topography, morphology, source_row, note)
             if parsed.morphology_note or note:

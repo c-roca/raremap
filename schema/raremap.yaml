@@ -58,7 +58,13 @@ classes:
         required: true
         description: The label exactly as it appears in the input table.
       normalized_label:
-        description: The label after cleaning (case, spacing, known abbreviations).
+        description: >-
+          The label after cleaning, with its meaning kept: typo fixes, US
+          spelling, known abbreviations, "NOS" written as ", nos", lower case.
+      search_label:
+        description: >-
+          The text used to search the sources: the normalized label without
+          qualifiers that ontology labels rarely carry (", nos", "≠ net").
       tier:
         description: RARECAREnet tier of the entity, when the input comes from that list.
         range: integer
