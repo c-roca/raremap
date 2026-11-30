@@ -34,15 +34,17 @@ her review before moving on.** Prefer clear, simple code over clever code.
 ## Tasks (in order)
 
 1. **RARECAREnet input table.**
-   The list is published as supplementary material of "I tumori rari in Italia /
-   The burden of rare cancer in Italy", Epidemiol Prev 2016;40(1 Suppl 2).
-   Carla downloads the PDF into `data/raw/`. Write
-   `scripts/extract_rarecarenet.py` (pdfplumber) that produces
+   Source: the RARECAREnet Excel list (Dec 2015),
+   `data/raw/rarecarenet_list_dec15.xlsx` (git-ignored), read with openpyxl
+   (not a PDF). Cite Gatta et al., Lancet Oncol 2017;18(8):1022-1039.
+   `scripts/extract_rarecarenet.py` produces
    `data/rarecarenet/rarecarenet_list.csv` with columns
-   `tier, family, entity, is_rare, icdo3_topography, icdo3_morphology`.
-   Keep identifiers and names only (no incidence figures). Check a sample of
-   rows by hand against the PDF. Before committing the CSV, confirm the
-   citation and terms of reuse; if unclear, commit only the script.
+   `source_row, tier, family, entity, has_footnote, is_rare,
+   icdo3_topography, icdo3_morphology, icdo3_morphology_note`.
+   Keep identifiers and names only (no incidence figures, no source notes:
+   notes become short categories). Blank source cells stay blank; tier-3
+   `is_rare` comes from the tier-2 parent. Reuse terms are unclear, so the
+   CSV is git-ignored: only the script and its tests are committed.
 
 2. **Normalisation from real data.** Look at the real labels and extend
    `PHRASE_REPLACEMENTS` / `ABBREVIATIONS` only where it helps matching.

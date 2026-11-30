@@ -5,3 +5,5 @@ results/
 .cache/
 .env
 data/raw/
+.pytest_cache/
+data/rarecarenet/

@@ -64,6 +64,41 @@ Output in `results/`:
 | `annotations.yaml` | One annotation per row, valid against the LinkML schema |
 | `annotated.tsv` | The original table with `raremap_*` columns added |
 
+## RARECAREnet input table
+
+`scripts/extract_rarecarenet.py` turns the RARECAREnet list of rare cancers
+(Excel, December 2015) into a clean CSV with names and ICD-O-3 codes only:
+
+```bash
+pip install -e ".[dev]"
+python scripts/extract_rarecarenet.py data/raw/rarecarenet_list_dec15.xlsx \
+  --out data/rarecarenet/rarecarenet_list.csv --sample 10
+```
+
+The spreadsheet and the CSV are not in the repository (the reuse terms are
+unclear). Get the list from RARECAREnet and put it in `data/raw/`.
+
+| Column | Content |
+|---|---|
+| `source_row` | Excel row number in the source sheet: a stable id for provenance (labels repeat across families) |
+| `tier` | 1 = family, 2 = entity, 3 = sub-entity |
+| `family` | Name of the tier-1 family the row belongs to |
+| `entity` | Label as in the source, with spaces tidied and the footnote mark `*` removed |
+| `has_footnote` | `true` if the source label ends with `*` |
+| `is_rare` | `true` if marked rare (`R`). Tier-3 rows are never marked in the source; they take `is_rare` from their tier-2 parent |
+| `icdo3_topography` | ICD-O-3 topography codes as written in the source (separators tidied) |
+| `icdo3_morphology` | ICD-O-3 morphology codes as written in the source (separators tidied) |
+| `icdo3_morphology_note` | When the source gives a note instead of codes: `no_icdo_code`, `new_morphology`, or `other_note` (unknown, needs review) |
+
+Blank cells in the source stay blank: no code is copied from other rows. One
+row without a tier ("EPITHELIAL TUMOUR OF LUNG") is taken as tier 1, and
+footnote rows are skipped; the script prints both.
+
+Source: Gatta G, Capocaccia R, Botta L, et al. Burden and centralised treatment
+in Europe of rare tumours: results of RARECAREnet — a population-based study.
+*Lancet Oncol* 2017;18(8):1022-1039.
+doi:[10.1016/S1470-2045(17)30445-X](https://doi.org/10.1016/S1470-2045(17)30445-X)
+
 ## Data model
 
 The model lives in [`schema/raremap.yaml`](schema/raremap.yaml). Key fields:
@@ -104,7 +139,7 @@ terms before redistributing results.
 
 - [x] Read CSV/TSV/Excel, normalise labels, carry over RARECAREnet columns
 - [x] LinkML output model with validation, tests and CI
-- [ ] Extract the RARECAREnet list into a clean input table
+- [x] Extract the RARECAREnet list into a clean input table
 - [ ] Search OLS (MONDO, NCIT, Orphanet) with caching
 - [ ] Expand cross-references (OMIM, UMLS, ICD-10, ICD-11)
 - [ ] Choose the best candidate, set confidence, check agreement between sources
