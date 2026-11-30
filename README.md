@@ -123,6 +123,8 @@ doi:[10.1016/S1470-2045(17)30445-X](https://doi.org/10.1016/S1470-2045(17)30445-
 
 ## Data model
 
+ER diagram: [`docs/erdiagram.md`](docs/erdiagram.md) (generated with `gen-erdiagram schema/raremap.yaml > docs/erdiagram.md`).
+
 The model lives in [`schema/raremap.yaml`](schema/raremap.yaml). Key fields:
 
 | Field | Example | Rule |
