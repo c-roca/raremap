@@ -63,6 +63,21 @@ Output in `results/`:
 |---|---|
 | `annotations.yaml` | One annotation per row, valid against the LinkML schema |
 | `annotated.tsv` | The original table with `raremap_*` columns added |
+| `changes.tsv` | Every content fix to an ICD-O-3 cell: `source_row, field, original, fixed, rule` |
+
+For the RARECAREnet table, also pass the morphology, note and id columns:
+
+```bash
+raremap annotate data/rarecarenet/rarecarenet_list.csv --column entity \
+  --topography-column icdo3_topography --morphology-column icdo3_morphology \
+  --note-column icdo3_morphology_note --id-column source_row \
+  --tier-column tier --family-column family --out results/
+```
+
+The ICD-O-3 cells are parsed into criteria (`src/raremap/icdo3.py`; the
+module docstring lists every fix rule). Anything the parser cannot read
+exactly is never fixed: the row is flagged (`needs_review`, with the reason)
+and the affected criterion is left out.
 
 ## RARECAREnet input table
 
@@ -90,6 +105,13 @@ unclear). Get the list from RARECAREnet and put it in `data/raw/`.
 | `icdo3_morphology` | ICD-O-3 morphology codes as written in the source (separators tidied) |
 | `icdo3_morphology_note` | When the source gives a note instead of codes: `no_icdo_code`, `new_morphology`, or `other_note` (unknown, needs review) |
 
+**The CSV keeps the source content.** Only formatting is normalised
+(whitespace, spacing around separators, and the trailing `*` recorded in
+`has_footnote`); no code is ever changed, even when it looks wrong. Content
+fixes (label rules and the ICD-O-3 code parser, Task 2) happen later in
+`raremap`, and each one is logged as
+`(source_row, field, original, fixed, rule)`.
+
 Blank cells in the source stay blank: no code is copied from other rows. One
 row without a tier ("EPITHELIAL TUMOUR OF LUNG") is taken as tier 1, and
 footnote rows are skipped; the script prints both.
@@ -100,6 +122,8 @@ in Europe of rare tumours: results of RARECAREnet — a population-based study.
 doi:[10.1016/S1470-2045(17)30445-X](https://doi.org/10.1016/S1470-2045(17)30445-X)
 
 ## Data model
+
+ER diagram: [`docs/erdiagram.md`](docs/erdiagram.md) (generated with `gen-erdiagram schema/raremap.yaml > docs/erdiagram.md`).
 
 The model lives in [`schema/raremap.yaml`](schema/raremap.yaml). Key fields:
 
